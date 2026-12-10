@@ -11,8 +11,8 @@ each play randomly selects five of the six pictures.
 - Store semantic copies of the supplied JPEGs under
   `frontend/public/assets/animal-vehicle-builder/` (sun, car, apple, leaf, dog,
   and smile).
-- Use each picture as one puzzle definition. Keep the existing difficulty ramp
-  by assigning three to six ordered pieces across the six pictures.
+- Use each picture as one puzzle definition. Assign three or four ordered
+  pieces to each picture.
 - Render each piece as a slice of its source picture. Preserve the source image's
   proportions so the completed pieces reconstruct the recognizable picture.
 - Continue selecting five definitions at random, sorting the chosen puzzles by

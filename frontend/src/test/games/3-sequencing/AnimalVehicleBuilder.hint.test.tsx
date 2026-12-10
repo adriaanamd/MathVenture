@@ -14,6 +14,15 @@ describe('AnimalVehicleBuilder free-play idle hints', () => {
     vi.restoreAllMocks();
   });
 
+  it('limits every picture puzzle to three or four pieces', async () => {
+    const gameModule = await import('@/components/games/3-sequencing/AnimalVehicleBuilder');
+    const puzzleDefinitions = (gameModule as unknown as {
+      ANIMAL_VEHICLE_BUILDER_PUZZLES?: Array<{ parts: number }>;
+    }).ANIMAL_VEHICLE_BUILDER_PUZZLES ?? [];
+
+    expect(puzzleDefinitions.map(({ parts }) => parts)).toEqual([3, 3, 4, 4, 4, 4]);
+  });
+
   it('builds a hint for the next puzzle piece', () => {
     expect(getAnimalVehicleBuilderHint(0, 3)).toEqual({
       message: 'Tap piece #1 (left-to-right) to build the picture!',

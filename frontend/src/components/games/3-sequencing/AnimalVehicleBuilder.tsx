@@ -7,14 +7,16 @@ import { scoreByPosition } from '@/lib/games/sequence-scoring';
 import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
 import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
-const LIBRARY = [
+export const ANIMAL_VEHICLE_BUILDER_PUZZLES = [
     { image: 'assets/animal-vehicle-builder/sun.jpg', aspectRatio: 1, parts: 3, name: 'The Smiling Sun', color: '#fef3c7' },
     { image: 'assets/animal-vehicle-builder/car.jpg', aspectRatio: 548 / 560, parts: 3, name: 'The Green Car', color: '#dcfce7' },
     { image: 'assets/animal-vehicle-builder/apple.jpg', aspectRatio: 500 / 612, parts: 4, name: 'The Red Apple', color: '#fee2e2' },
     { image: 'assets/animal-vehicle-builder/leaf.jpg', aspectRatio: 347 / 240, parts: 4, name: 'The Green Leaf', color: '#dcfce7' },
-    { image: 'assets/animal-vehicle-builder/dog.jpg', aspectRatio: 480 / 488, parts: 5, name: 'The Brown Dog', color: '#fef3c7' },
-    { image: 'assets/animal-vehicle-builder/smile.jpg', aspectRatio: 500 / 298, parts: 6, name: 'The Big Smile', color: '#fce7f3' }
+    { image: 'assets/animal-vehicle-builder/dog.jpg', aspectRatio: 480 / 488, parts: 4, name: 'The Brown Dog', color: '#fef3c7' },
+    { image: 'assets/animal-vehicle-builder/smile.jpg', aspectRatio: 500 / 298, parts: 4, name: 'The Big Smile', color: '#fce7f3' }
 ];
+
+const LIBRARY = ANIMAL_VEHICLE_BUILDER_PUZZLES;
 
 const PIECE_HEIGHT = 112;
 const MERGED_PIECE_HEIGHT = 128;

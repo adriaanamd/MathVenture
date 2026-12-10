@@ -54,7 +54,7 @@ Copy the supplied files in this order to the paths listed above: sun, green car,
 
 - [x] **Step 4: Replace emoji puzzle data and rendering**
 
-Update `LIBRARY` to hold six picture definitions with piece counts `3, 3, 4, 4, 5, 6`. Keep the current five-item random selection and ascending difficulty sort. Replace `EmojiPiece` with `PicturePiece`; compute each slice width from the source aspect ratio and piece count, render the full source image under a clipped viewport, and give every available piece button a descriptive accessible name. Keep scoring, hints, feedback, confetti, level progression, and completion controls unchanged.
+Update `LIBRARY` to hold six picture definitions with piece counts `3, 3, 4, 4, 4, 4`. Keep the current five-item random selection and ascending difficulty sort. Replace `EmojiPiece` with `PicturePiece`; compute each slice width from the source aspect ratio and piece count, render the full source image under a clipped viewport, and give every available piece button a descriptive accessible name. Keep scoring, hints, feedback, confetti, level progression, and completion controls unchanged.
 
 - [x] **Step 5: Run the focused test and confirm it passes**
 
