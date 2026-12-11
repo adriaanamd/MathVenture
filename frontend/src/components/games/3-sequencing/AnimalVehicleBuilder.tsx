@@ -176,6 +176,7 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
   const isPerfect = allowSkip || wrongAttempts === 0;
   const hintDetails = currentPuzzle ? getAnimalVehicleBuilderHint(currentIndex, currentPuzzle.parts) : null;
   const hintEnabled = Boolean(allowSkip) && Boolean(currentPuzzle) && !isMerged && Boolean(hintDetails);
+  const imageSrc = currentPuzzle ? `${import.meta.env.BASE_URL}${currentPuzzle.image}` : '';
   const hint = useFreePlayHint({
     autoReveal: true,
     enabled: hintEnabled,
@@ -209,11 +210,22 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
       </div>
 
       {/* Prompt */}
-      <div className="bg-white/80 border-4 border-white/90 rounded-3xl p-4 md:p-6 mb-8 shadow-sm text-center w-full max-w-2xl">
-         <h3 className="text-2xl md:text-4xl font-bold text-slate-800 drop-shadow-sm mb-2">
+      <div className="bg-white/80 border-4 border-white/90 rounded-3xl p-4 md:p-6 mb-8 shadow-sm text-center w-full max-w-2xl flex flex-col items-center gap-4 md:flex-row md:justify-between md:text-left">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-2xl md:text-4xl font-bold text-slate-800 drop-shadow-sm mb-2">
             {currentPuzzle.name}
-         </h3>
-         <p className="text-slate-500 font-medium">Tap the pieces in order to build it!</p>
+          </h3>
+          <p className="text-slate-500 font-medium">Tap the pieces in order to build it!</p>
+        </div>
+        <figure className="w-40 shrink-0 rounded-2xl border-2 border-sky-200 bg-white p-2 shadow-sm">
+          <figcaption className="mb-1 text-sm font-bold text-sky-700">Picture guide</figcaption>
+          <img
+            src={imageSrc}
+            alt={`What to build: ${currentPuzzle.name}`}
+            draggable={false}
+            className="h-24 w-full object-contain"
+          />
+        </figure>
       </div>
 
       {/* Target Area (Placed items) */}
@@ -276,7 +288,6 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
           {shuffled.map((orderIndex) => {
             const isPlaced = allowSkip === false ? placed.includes(orderIndex) : orderIndex < currentIndex;
             if (isPlaced) return null;
-            const imageSrc = `${import.meta.env.BASE_URL}${currentPuzzle.image}`;
 
             return (
               <motion.button

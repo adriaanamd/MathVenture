@@ -4,7 +4,7 @@
 
 **Goal:** Replace the emoji pictures in Mega Animal & Vehicle Builder with the six user-supplied pictures while keeping five randomly selected rounds.
 
-**Architecture:** Copy the JPEGs into `frontend/public/assets/animal-vehicle-builder/`, then reference those paths from the existing puzzle library. Render each ordered piece as a proportion-preserving slice of its picture and keep the existing game state, scoring, hints, and round selection.
+**Architecture:** Copy the JPEGs into `frontend/public/assets/animal-vehicle-builder/`, then reference those paths from the existing puzzle library. Show the active full picture as an accessible guide and render each ordered piece as a proportion-preserving slice. Keep the existing game state, scoring, hints, and round selection.
 
 **Tech Stack:** React 19, TypeScript, Vite, Vitest, Deno.
 
@@ -54,7 +54,7 @@ Copy the supplied files in this order to the paths listed above: sun, green car,
 
 - [x] **Step 4: Replace emoji puzzle data and rendering**
 
-Update `LIBRARY` to hold six picture definitions with piece counts `3, 3, 4, 4, 4, 4`. Keep the current five-item random selection and ascending difficulty sort. Replace `EmojiPiece` with `PicturePiece`; compute each slice width from the source aspect ratio and piece count, render the full source image under a clipped viewport, and give every available piece button a descriptive accessible name. Keep scoring, hints, feedback, confetti, level progression, and completion controls unchanged.
+Update `LIBRARY` to hold six picture definitions with piece counts `3, 3, 4, 4, 4, 4`. Keep the current five-item random selection and ascending difficulty sort. Show the full active picture as a labeled, accessible guide beside the puzzle prompt. Replace `EmojiPiece` with `PicturePiece`; compute each slice width from the source aspect ratio and piece count, render the full source image under a clipped viewport, and give every available piece button a descriptive accessible name. Keep scoring, hints, feedback, confetti, level progression, and completion controls unchanged.
 
 - [x] **Step 5: Run the focused test and confirm it passes**
 

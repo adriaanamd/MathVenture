@@ -13,6 +13,8 @@ each play randomly selects five of the six pictures.
   and smile).
 - Use each picture as one puzzle definition. Assign three or four ordered
   pieces to each picture.
+- Keep the full active picture visible as a labeled, accessible guide while
+  players assemble its pieces.
 - Render each piece as a slice of its source picture. Preserve the source image's
   proportions so the completed pieces reconstruct the recognizable picture.
 - Continue selecting five definitions at random, sorting the chosen puzzles by
@@ -25,7 +27,7 @@ each play randomly selects five of the six pictures.
 ## Acceptance criteria
 
 1. The game uses all six supplied pictures as its pool and chooses five per play.
-2. Each selected picture is split into ordered pieces and can be reassembled by
-   the existing tap interaction.
+2. Each round shows its full picture as a guide while the player reassembles
+   ordered slices with the existing tap interaction.
 3. Existing game controls, hint behavior, and scoring still work.
 4. The frontend typecheck, test, and build CI lanes pass.

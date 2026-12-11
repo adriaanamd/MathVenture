@@ -60,6 +60,16 @@ describe('AnimalVehicleBuilder free-play idle hints', () => {
     expect(container.querySelector('img')).toBeInTheDocument();
   });
 
+  it('shows the full picture guide for the active puzzle', () => {
+    render(<AnimalVehicleBuilder allowSkip={true} />);
+
+    expect(screen.getByText('Picture guide')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^What to build: .+$/ })).toHaveAttribute(
+      'src',
+      expect.stringMatching(/^\/assets\/animal-vehicle-builder\//),
+    );
+  });
+
   it('never shows hints in assigned quiz mode', () => {
     vi.useFakeTimers();
     render(<AnimalVehicleBuilder allowSkip={false} />);
