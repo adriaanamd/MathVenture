@@ -47,7 +47,13 @@ jobs:
         run: timeout 300s npm test --prefix frontend
 
       - name: Test frontend with Vitest
+        env:
+          VITE_SUPABASE_URL: https://mathventure-ci-placeholder.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
         run: npm run test:frontend --prefix frontend
 
       - name: Build frontend
+        env:
+          VITE_SUPABASE_URL: https://mathventure-ci-placeholder.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-anon-key
         run: npm run build --prefix frontend
