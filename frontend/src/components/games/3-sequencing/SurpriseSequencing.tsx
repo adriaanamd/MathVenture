@@ -41,6 +41,7 @@ export function getSurpriseSequencingHint(sequence: string[], currentIndex: numb
 }
 
 export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
+  const levelCount = allowSkip === false ? 3 : 5;
   const [level, setLevel] = useState(1);
   const [bankGuide, setBankGuide] = useState('');
   const [sequence, setSequence] = useState<string[]>([]);
@@ -106,7 +107,7 @@ export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComple
         if (nextLevelScore === sequence.length) {
           confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
         }
-        if (level < 5) {
+        if (level < levelCount) {
           setTimeout(() => startLevel(level + 1), 2000);
         }
       }
@@ -124,7 +125,7 @@ export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComple
         setScore(s => s + 50); // huge points!
         confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
         
-        if (level < 5) {
+        if (level < levelCount) {
            setTimeout(() => startLevel(level + 1), 2000);
         }
       }
@@ -136,8 +137,8 @@ export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComple
     }
   };
 
-  const isLevelDone = currentIndex === sequence.length && level < 5;
-  const isCompleted = currentIndex === sequence.length && level === 5;
+  const isLevelDone = currentIndex === sequence.length && level < levelCount;
+  const isCompleted = currentIndex === sequence.length && level === levelCount;
   const isPerfect = allowSkip || wrongAttempts === 0;
   const slotSequence = allowSkip === false ? [...placed, ...sequence.slice(placed.length)] : sequence;
   const hintDetails = getSurpriseSequencingHint(sequence, currentIndex);
@@ -158,7 +159,7 @@ export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComple
           <Sparkles className="w-8 h-8 text-pink-500" /> Surprise Sequencing
         </h2>
         <div className="flex gap-4 items-center">
-          <div className="text-lg md:text-xl font-bold text-slate-700 bg-pink-100 px-4 py-1 rounded-full">Level: <span className="text-pink-600">{level}/5</span></div>
+          <div className="text-lg md:text-xl font-bold text-slate-700 bg-pink-100 px-4 py-1 rounded-full">Level: <span className="text-pink-600">{level}/{levelCount}</span></div>
           <div className="text-lg md:text-xl font-bold text-slate-700">Score: <span className="text-pink-600">{score}</span></div>
           {onComplete && allowSkip && (
             <Button variant="outline" className="border-2 border-pink-300 text-pink-700 font-bold hover:bg-pink-50 rounded-xl w-full justify-center md:w-auto" onClick={() => onComplete?.()}>
