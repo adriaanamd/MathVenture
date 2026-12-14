@@ -1,3 +1,4 @@
+import type React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -6,6 +7,13 @@ import {
 } from '@/components/games/3-sequencing/AnimalVehicleBuilder';
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
+vi.mock('framer-motion', async () => {
+  const actual = await vi.importActual<typeof import('framer-motion')>('framer-motion');
+  return {
+    ...actual,
+    AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  };
+});
 
 describe('AnimalVehicleBuilder free-play idle hints', () => {
   afterEach(() => {
@@ -79,5 +87,41 @@ describe('AnimalVehicleBuilder free-play idle hints', () => {
     });
 
     expect(screen.queryByTestId('free-play-hint-button')).not.toBeInTheDocument();
+  });
+
+  it('always uses three four-piece puzzles in assigned quiz mode for a consistent max score of 12', () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+
+    for (let run = 0; run < 5; run += 1) {
+      const { unmount } = render(<AnimalVehicleBuilder allowSkip={false} onComplete={onComplete} />);
+
+      for (let level = 1; level <= 3; level += 1) {
+        const pieces = screen.getAllByRole('button', {
+          name: /^Piece \d+ of \d+ from .+$/,
+        });
+        expect(pieces).toHaveLength(4);
+        for (const piece of pieces) {
+          fireEvent.click(piece);
+        }
+        if (level < 3) {
+          act(() => {
+            vi.advanceTimersByTime(2500);
+          });
+          act(() => {
+            vi.advanceTimersByTime(1000);
+          });
+        } else {
+          act(() => {
+            vi.advanceTimersByTime(1000);
+          });
+        }
+      }
+
+      fireEvent.click(screen.getByRole('button', { name: /Next Game/i }));
+      const lastCall = onComplete.mock.calls.at(-1);
+      expect(lastCall?.[1]).toBe(12);
+      unmount();
+    }
   });
 });

@@ -162,12 +162,13 @@ Deno.test("animal parts quiz scores each selected piece by its final position", 
   assertEquals(scoreByPosition([1, 2, 0, 3], [0, 1, 2, 3]), 1);
 });
 
-Deno.test("animal parts quiz uses three levels while Free Play keeps five", async () => {
+Deno.test("animal parts quiz uses three four-piece levels while Free Play keeps five", async () => {
   const source = await readGameSource("AnimalVehicleBuilder.tsx");
 
   assertEquals(source.includes("const FREE_PLAY_LEVEL_COUNT = 5;"), true);
   assertEquals(source.includes("const QUIZ_LEVEL_COUNT = 3;"), true);
   assertEquals(source.includes("const levelCount = allowSkip === false ? QUIZ_LEVEL_COUNT : FREE_PLAY_LEVEL_COUNT;"), true);
+  assertEquals(source.includes("allowSkip === false ? LIBRARY.filter((puzzle) => puzzle.parts === 4) : LIBRARY"), true);
   assertEquals(source.includes("shuffledLib.slice(0, levelCount)"), true);
   assertEquals(source.includes("level < levelCount"), true);
 });
