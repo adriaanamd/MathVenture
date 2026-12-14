@@ -35,6 +35,7 @@ interface RainbowGalaxyExplorerProps {
 }
 
 export function RainbowGalaxyExplorer({ onComplete, allowSkip = true }: RainbowGalaxyExplorerProps) {
+  const quizLevelCount = 3;
   const [screen, setScreen] = useState<'start' | 'game' | 'end'>('start');
   const [pilot, setPilot] = useState('🐰');
   const [score, setScore] = useState(0);
@@ -109,12 +110,12 @@ export function RainbowGalaxyExplorer({ onComplete, allowSkip = true }: RainbowG
 
     if (allowSkip === false) {
       if (colorHex === target.hex) {
-        setScore(s => s + 10);
+        setScore(s => s + 1);
         setCorrectItems(items => items + 1);
       }
 
       const nextLevel = level + 1;
-      if (nextLevel < GALAXY_COLORS.length) {
+      if (nextLevel < quizLevelCount) {
         setLevel(nextLevel);
         generateAsteroids(nextLevel);
       } else {
