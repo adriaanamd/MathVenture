@@ -17,6 +17,8 @@ export const ANIMAL_VEHICLE_BUILDER_PUZZLES = [
 ];
 
 const LIBRARY = ANIMAL_VEHICLE_BUILDER_PUZZLES;
+const FREE_PLAY_LEVEL_COUNT = 5;
+const QUIZ_LEVEL_COUNT = 3;
 
 const PIECE_HEIGHT = 112;
 const MERGED_PIECE_HEIGHT = 128;
@@ -80,6 +82,7 @@ export function getAnimalVehicleBuilderHint(
 }
 
 export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
+  const levelCount = allowSkip === false ? QUIZ_LEVEL_COUNT : FREE_PLAY_LEVEL_COUNT;
   const [level, setLevel] = useState(1);
   const [selectedLevels, setSelectedLevels] = useState<typeof LIBRARY>([]);
   const [currentPuzzle, setCurrentPuzzle] = useState<typeof LIBRARY[0] | null>(null);
@@ -98,7 +101,7 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
 
   const setupGame = () => {
     const shuffledLib = [...LIBRARY].sort(() => Math.random() - 0.5);
-    const selected = shuffledLib.slice(0, 5).sort((a, b) => a.parts - b.parts);
+    const selected = shuffledLib.slice(0, levelCount).sort((a, b) => a.parts - b.parts);
     setSelectedLevels(selected);
     setCorrectItems(0);
     setWrongAttempts(0);
@@ -142,7 +145,7 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
         if (nextLevelScore === currentPuzzle.parts) {
           confetti({ particleCount: 100, spread: 60, origin: { y: 0.6 } });
         }
-        if (level < 5) {
+        if (level < levelCount) {
           setTimeout(() => startLevel(level + 1, selectedLevels), 2500);
         }
       }
@@ -159,7 +162,7 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
         setIsMerged(true);
         confetti({ particleCount: 100, spread: 60, origin: { y: 0.6 } });
         
-        if (level < 5) {
+        if (level < levelCount) {
            setTimeout(() => startLevel(level + 1, selectedLevels), 2500);
         }
       }
@@ -171,8 +174,8 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
     }
   };
 
-  const isLevelDone = isMerged && level < 5;
-  const isCompleted = isMerged && level === 5;
+  const isLevelDone = isMerged && level < levelCount;
+  const isCompleted = isMerged && level === levelCount;
   const isPerfect = allowSkip || wrongAttempts === 0;
   const hintDetails = currentPuzzle ? getAnimalVehicleBuilderHint(currentIndex, currentPuzzle.parts) : null;
   const hintEnabled = Boolean(allowSkip) && Boolean(currentPuzzle) && !isMerged && Boolean(hintDetails);
@@ -199,7 +202,7 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
         </h2>
         <div className="flex w-full flex-col items-stretch gap-3 md:w-auto md:flex-row md:items-center">
           <div className="text-lg md:text-xl font-bold text-slate-700 bg-white/80 px-4 py-1 rounded-full shadow-sm">
-             Puzzle: <span className="text-sky-600">{level}/5</span>
+             Puzzle: <span className="text-sky-600">{level}/{levelCount}</span>
           </div>
           {onComplete && allowSkip && (
             <Button variant="outline" className="border-2 border-sky-300 text-sky-700 font-bold hover:bg-sky-50 rounded-xl bg-white w-full justify-center md:w-auto" onClick={() => onComplete?.()}>
