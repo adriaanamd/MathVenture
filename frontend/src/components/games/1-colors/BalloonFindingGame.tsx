@@ -171,7 +171,7 @@ export function BalloonFindingGame({ onComplete, allowSkip = true }: BalloonFind
 
   const correctItems = scoreRef.current;
   const totalAttempts = totalAttemptsRef.current;
-  const totalItems = totalAttempts;
+  const totalItems = allowSkip === false ? 10 : totalAttempts;
   const hintDetails = getBalloonFindingHint(targetColor, balloons);
   const hint = useFreePlayHint({
     autoReveal: true,
