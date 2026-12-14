@@ -7,12 +7,47 @@ function now(): string {
   return new Date().toISOString();
 }
 
+function readAttemptGameResults(attempt: Record<string, unknown>): AttemptGameResultInput[] {
+  if (!Array.isArray(attempt.gameResults)) return [];
+  return attempt.gameResults
+    .filter((row): row is Record<string, unknown> => Boolean(row && typeof row === 'object'))
+    .map((row) => ({
+      topicId: String(row.topic_id ?? row.topicId ?? ''),
+      gameId: String(row.game_id ?? row.gameId ?? ''),
+      gameOrder: Number(row.game_order ?? row.gameOrder ?? 0),
+      score: Number(row.score ?? 0),
+      maxScore: Number(row.max_score ?? row.maxScore ?? 0),
+      completedAt: typeof (row.completed_at ?? row.completedAt) === 'string'
+        ? String(row.completed_at ?? row.completedAt)
+        : undefined,
+    }));
+}
+
+function mergeGameResults(
+  savedResults: AttemptGameResultInput[],
+  attemptResults: unknown,
+): AttemptGameResultInput[] {
+  const merged = new Map<string, AttemptGameResultInput>();
+  for (const row of savedResults) {
+    if (row.gameId) merged.set(row.gameId, row);
+  }
+  if (Array.isArray(attemptResults)) {
+    for (const row of readAttemptGameResults({ gameResults: attemptResults })) {
+      if (row.gameId) merged.set(row.gameId, row);
+    }
+  }
+  return Array.from(merged.values()).sort((left, right) => left.gameOrder - right.gameOrder);
+}
+
 function stateFromAttempt(
   assignmentId: string,
   lessonId: string,
   attempt: Record<string, unknown>,
   gameResults?: AttemptGameResultInput[],
 ): AssignmentQuizState {
+  const mergedResults = gameResults && gameResults.length > 0
+    ? gameResults
+    : readAttemptGameResults(attempt);
   return {
     status: attempt.status === 'completed' ? 'completed' : 'in_progress',
     assignmentId,
@@ -21,7 +56,7 @@ function stateFromAttempt(
     currentGameOrder: typeof attempt.currentGameOrder === 'number' ? attempt.currentGameOrder : typeof attempt.current_game_order === 'number' ? attempt.current_game_order : 0,
     score: typeof attempt.score === 'number' ? attempt.score : 0,
     maxScore: typeof attempt.maxScore === 'number' ? attempt.maxScore : typeof attempt.max_score === 'number' ? attempt.max_score : 0,
-    gameResults: gameResults ?? (Array.isArray(attempt.gameResults) ? attempt.gameResults as AttemptGameResultInput[] : []),
+    gameResults: mergedResults,
     completedAt: typeof attempt.completedAt === 'string' ? attempt.completedAt : typeof attempt.completed_at === 'string' ? attempt.completed_at : null,
   };
 }
@@ -53,9 +88,19 @@ export async function startOfflineAssignmentQuiz(
   idFactory?: () => string,
 ): Promise<QuizStartResult> {
   const existing = (await repository.readCollection('attempts')).find((attempt) => {
-    return attempt.assignment_id === assignmentId && attempt.student_id === studentId;
+    return (attempt.assignment_id ?? attempt.assignmentId) === assignmentId
+      && (attempt.student_id ?? attempt.studentId) === studentId;
   });
-  if (existing) return { attemptId: String(existing.id), state: stateFromAttempt(assignmentId, lessonId, existing, await readGameResults(repository, String(existing.id))) };
+  if (existing) {
+    const mergedResults = mergeGameResults(
+      await readGameResults(repository, String(existing.id)),
+      existing.gameResults,
+    );
+    return {
+      attemptId: String(existing.id),
+      state: stateFromAttempt(assignmentId, lessonId, existing, mergedResults),
+    };
+  }
   const attemptId = idFactory?.() ?? crypto.randomUUID();
   const attempt = {
     id: attemptId,
@@ -88,7 +133,8 @@ export async function readOfflineAssignmentQuiz(
   lessonId: string,
 ): Promise<AssignmentQuizState> {
   const attempt = (await repository.readCollection('attempts')).find((candidate) => {
-    return candidate.assignment_id === assignmentId && candidate.student_id === studentId;
+    return (candidate.assignment_id ?? candidate.assignmentId) === assignmentId
+      && (candidate.student_id ?? candidate.studentId) === studentId;
   });
   if (!attempt) {
     return {
@@ -103,7 +149,11 @@ export async function readOfflineAssignmentQuiz(
       completedAt: null,
     };
   }
-  return stateFromAttempt(assignmentId, lessonId, attempt, await readGameResults(repository, String(attempt.id)));
+  const mergedResults = mergeGameResults(
+    await readGameResults(repository, String(attempt.id)),
+    attempt.gameResults,
+  );
+  return stateFromAttempt(assignmentId, lessonId, attempt, mergedResults);
 }
 
 export async function checkpointOfflineAssignmentQuiz(
@@ -121,10 +171,14 @@ export async function checkpointOfflineAssignmentQuiz(
   if (!current) throw new Error('Start the assignment quiz before saving progress.');
   const currentOrder = typeof current.currentGameOrder === 'number' ? current.currentGameOrder : typeof current.current_game_order === 'number' ? current.current_game_order : 0;
   const savedResults = await readGameResults(repository, input.attemptId);
-  const currentResults = savedResults.length ? savedResults : Array.isArray(current.gameResults) ? current.gameResults as AttemptGameResultInput[] : [];
+  const currentResults = mergeGameResults(savedResults, current.gameResults);
   if (input.gameResult.gameOrder < currentOrder) return stateFromAttempt(input.assignmentId, input.lessonId, current, currentResults);
   if (input.gameResult.gameOrder !== currentOrder) throw new Error('Checkpoint is out of order.');
-  const gameResults = currentResults;
+  const nextResults = [
+    ...currentResults.filter((row) => row.gameId !== input.gameResult.gameId),
+    input.gameResult,
+  ].sort((left, right) => left.gameOrder - right.gameOrder);
+  const nextMaxScore = nextResults.reduce((sum, row) => sum + row.maxScore, 0);
   const attempt = {
     ...current,
     id: input.attemptId,
@@ -134,7 +188,8 @@ export async function checkpointOfflineAssignmentQuiz(
     status: 'in_progress',
     currentGameOrder: currentOrder + 1,
     score: input.score,
-    gameResults: [...gameResults, input.gameResult],
+    maxScore: nextMaxScore,
+    gameResults: nextResults,
   };
   await repository.applyMutation({
     actorId: studentId,
@@ -143,7 +198,7 @@ export async function checkpointOfflineAssignmentQuiz(
     payload: { assignmentId: input.assignmentId, lessonId: input.lessonId, ...attempt, gameResult: input.gameResult },
     dependencies: await dependenciesForAttempt(repository, input.attemptId),
   });
-  return stateFromAttempt(input.assignmentId, input.lessonId, attempt);
+  return stateFromAttempt(input.assignmentId, input.lessonId, attempt, nextResults);
 }
 
 export async function completeOfflineAssignmentQuiz(
@@ -161,6 +216,16 @@ export async function completeOfflineAssignmentQuiz(
 ): Promise<AssignmentQuizState> {
   const current = await repository.readByKey('attempts', input.attemptId);
   if (!current) throw new Error('Start the assignment quiz before completing it.');
+  const currentOrder = typeof current.currentGameOrder === 'number'
+    ? current.currentGameOrder
+    : typeof current.current_game_order === 'number'
+      ? current.current_game_order
+      : 0;
+  const nextOrder = Math.max(
+    currentOrder,
+    ...input.gameResults.map((game) => game.gameOrder + 1),
+  );
+  const completedAt = now();
   const attempt = {
     ...current,
     id: input.attemptId,
@@ -168,11 +233,12 @@ export async function completeOfflineAssignmentQuiz(
     assignment_id: input.assignmentId,
     lesson_id: input.lessonId,
     status: 'completed',
+    currentGameOrder: nextOrder,
     score: input.score,
     maxScore: input.maxScore,
     durationSeconds: input.durationSeconds ?? null,
     gameResults: input.gameResults,
-    completedAt: now(),
+    completedAt,
   };
   await repository.applyMutation({
     actorId: studentId,
@@ -181,7 +247,7 @@ export async function completeOfflineAssignmentQuiz(
     payload: { assignmentId: input.assignmentId, lessonId: input.lessonId, ...attempt },
     dependencies: await dependenciesForAttempt(repository, input.attemptId),
   });
-  return stateFromAttempt(input.assignmentId, input.lessonId, attempt);
+  return stateFromAttempt(input.assignmentId, input.lessonId, attempt, input.gameResults);
 }
 
 export async function submitOfflineAttempt(
