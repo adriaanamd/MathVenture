@@ -50,6 +50,14 @@ Deno.test("comparison completion callbacks are separate from no-argument skips",
   }
 });
 
+Deno.test("Little Math Detectives uses three quiz questions while Free Play keeps all questions", async () => {
+  const source = await readGameSource("LittleMathDetectives.tsx");
+
+  assertMatch(source, /const questionCount = allowSkip === false \? 3 : MATH_DETECTIVE_QUESTIONS\.length/);
+  assertMatch(source, /questionIndex === questionCount - 1/);
+  assertMatch(source, /onComplete\?\.\(score, questionCount\)/);
+});
+
 Deno.test("arrange-in-order quiz scores each size position independently", async () => {
   const source = await readGameSource("AyusinAngLaki.tsx");
 
