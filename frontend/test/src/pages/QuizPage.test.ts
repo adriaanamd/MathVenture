@@ -133,6 +133,13 @@ Deno.test("structured quiz totals use the detailed game maxima", async () => {
   assertEquals(source.includes("const maxScore = nextResults.reduce((sum, result) => sum + result.maxScore, 0);"), true);
   assertEquals(source.includes("out of ${maxScore}"), true);
 });
+
+Deno.test("assigned quiz game results are capped at three points while Free Play remains unchanged", async () => {
+  const source = await readSource(new URL("../../../src/pages/QuizPage.tsx", import.meta.url));
+
+  assertEquals(source.includes("normalizeQuizGameResult(isAssignedQuiz, gameScore, gameMaxScore)"), true);
+  assertEquals(source.includes("normalizeQuizGameResult(isAssignedQuiz, questionScore, 1)"), true);
+});
 Deno.test("quiz completion does not show success when the final save fails", async () => {
   const source = await readSource(new URL("../../../src/pages/QuizPage.tsx", import.meta.url));
 

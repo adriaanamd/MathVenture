@@ -108,6 +108,7 @@ import {
 } from '@/lib/games/attempt-results';
 import { buildStudentLessonExitHref } from '@features/student/model/portal';
 import { getFreePlayGameCount, isDrawingBoardAvailable } from '@/lib/games/free-play';
+import { normalizeQuizGameResult } from '@/lib/games/quiz-scoring';
 import { useAuth } from '@/lib/auth';
 import { shouldRecordStandaloneAttempt } from '@/lib/quiz/recording';
 import { DEPED_THEMES } from '@content/depedThemes';
@@ -402,14 +403,15 @@ export function QuizPage() {
     isSavingGameRef.current = true;
     setIsSavingGame(true);
     const isDrawingBoardGame = isDrawingBoardAvailable(topic, currentIndex, isAssignedQuiz);
+    const normalizedResult = normalizeQuizGameResult(isAssignedQuiz, gameScore, gameMaxScore);
     const nextResults = isDrawingBoardGame
       ? gameResults
-      : withCurrentGameResult(gameResults, gameScore, gameMaxScore);
+      : withCurrentGameResult(gameResults, normalizedResult.score, normalizedResult.maxScore);
     setGameResults(nextResults);
 
     try {
       if (currentIndex < questions.length - 1) {
-        const nextScore = score + (isDrawingBoardGame ? 0 : gameScore);
+        const nextScore = score + (isDrawingBoardGame ? 0 : normalizedResult.score);
         if (!(await saveQuizCheckpoint(nextResults[nextResults.length - 1], nextScore))) return;
         setScore(nextScore);
         setCurrentIndex((value) => value + 1);
@@ -418,7 +420,7 @@ export function QuizPage() {
         return;
       }
 
-      const finalScore = score + (isDrawingBoardGame ? 0 : gameScore);
+      const finalScore = score + (isDrawingBoardGame ? 0 : normalizedResult.score);
       const didSave = await finishAttempt(nextResults, finalScore);
       if (!didSave) return;
       setScore(finalScore);
@@ -437,7 +439,8 @@ export function QuizPage() {
     isSavingGameRef.current = true;
     setIsSavingGame(true);
     const questionScore = selectedOption?.isCorrect ? 1 : 0;
-    const nextResults = withCurrentGameResult(gameResults, questionScore, 1);
+    const normalizedResult = normalizeQuizGameResult(isAssignedQuiz, questionScore, 1);
+    const nextResults = withCurrentGameResult(gameResults, normalizedResult.score, normalizedResult.maxScore);
     setGameResults(nextResults);
 
     try {
