@@ -62,7 +62,7 @@ export function RainbowGalaxyExplorer({ onComplete, allowSkip = true }: RainbowG
   }, []);
 
   useEffect(() => {
-    if (screen === 'game' && timer > 0) {
+    if (allowSkip !== false && screen === 'game' && timer > 0) {
       const interval = setInterval(() => {
         setTimer(t => {
           if (t <= 1) {
@@ -76,7 +76,7 @@ export function RainbowGalaxyExplorer({ onComplete, allowSkip = true }: RainbowG
       }, 1000);
       return () => clearInterval(interval);
     }
-  }, [screen, timer]);
+  }, [allowSkip, screen, timer]);
 
   const generateAsteroids = useCallback((currentLevel: number) => {
     const target = GALAXY_COLORS[currentLevel].hex;
@@ -103,7 +103,7 @@ export function RainbowGalaxyExplorer({ onComplete, allowSkip = true }: RainbowG
   };
 
   const handleChoice = (colorHex: string) => {
-    if (screen !== 'game' || timer <= 0) return;
+    if (screen !== 'game' || (allowSkip !== false && timer <= 0)) return;
 
     const target = GALAXY_COLORS[level];
     attemptsRef.current += 1;
@@ -153,7 +153,7 @@ export function RainbowGalaxyExplorer({ onComplete, allowSkip = true }: RainbowG
   };
 
   const currentTarget = GALAXY_COLORS[level] || GALAXY_COLORS[0];
-  const totalItems = Math.max(1, attemptsRef.current);
+  const totalItems = allowSkip === false ? quizLevelCount : Math.max(1, attemptsRef.current);
   const hintEnabled = allowSkip !== false && screen === 'game' && timer > 0;
   const hintDetails = getRainbowGalaxyExplorerHint(currentTarget);
   const hint = useFreePlayHint({
@@ -229,7 +229,11 @@ export function RainbowGalaxyExplorer({ onComplete, allowSkip = true }: RainbowG
           <div className="absolute top-20 md:top-4 left-0 w-full px-4 flex justify-between gap-2 z-20">
             <div className="bg-black/60 px-4 py-2 rounded-2xl border border-gray-600 font-bold text-lg">✨ <span className="text-yellow-400">{score}</span></div>
             <div className="bg-black/60 px-4 py-2 rounded-2xl border border-[#00f2ff] font-bold text-lg text-[#00f2ff] truncate max-w-[150px] md:max-w-none">🌍 {currentTarget.planet}</div>
-            <div className="bg-black/60 px-4 py-2 rounded-2xl border border-red-500 font-bold text-lg text-red-400">⏳ {timer}</div>
+            {allowSkip !== false ? (
+              <div className="bg-black/60 px-4 py-2 rounded-2xl border border-red-500 font-bold text-lg text-red-400">⏳ {timer}</div>
+            ) : (
+              <div className="bg-black/60 px-4 py-2 rounded-2xl border border-[#00f2ff] font-bold text-lg text-[#00f2ff]">{level + 1} / {quizLevelCount}</div>
+            )}
           </div>
 
           {/* Ship */}
