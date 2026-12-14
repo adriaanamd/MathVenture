@@ -7,8 +7,13 @@ export function normalizeQuizGameResult(
 ) {
   if (!isQuizMode) return { score, maxScore };
 
+  const boundedMaxScore = Math.max(maxScore, 0);
+  const boundedScore = Math.min(Math.max(score, 0), boundedMaxScore);
+
   return {
-    score: Math.min(Math.max(score, 0), QUIZ_MODE_MAX_POINTS),
+    score: boundedMaxScore > 0
+      ? Math.round((boundedScore / boundedMaxScore) * QUIZ_MODE_MAX_POINTS)
+      : 0,
     maxScore: QUIZ_MODE_MAX_POINTS,
   };
 }
