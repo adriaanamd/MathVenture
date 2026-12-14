@@ -23,10 +23,11 @@ export function useTeacherReportsOverview(classId: string, window: TeacherReport
       return loadOnlineFirst({
         isOffline: browserIsOffline(),
         readCache: async () => {
-          const [classrooms, students, gameResults] = await Promise.all([
+          const [classrooms, students, gameResults, attempts] = await Promise.all([
             repository.readCollection('classrooms'),
             repository.readCollection('classStudents'),
             repository.readCollection('attemptGameResults'),
+            repository.readCollection('attempts'),
           ]);
           if (!browserIsOffline() && !classrooms.some((classroom) => String(classroom.id) === classId)) return null;
           return buildOfflineTeacherClassReport(
@@ -35,6 +36,7 @@ export function useTeacherReportsOverview(classId: string, window: TeacherReport
             gameResults,
             classId,
             window,
+            attempts,
           );
         },
         readServer: () => api.reports.overview(classId, window, { studentCursor }),
@@ -55,13 +57,14 @@ export function useTeacherClassReport(classId: string, window: TeacherReportsWin
       return loadOnlineFirst({
         isOffline: browserIsOffline(),
         readCache: async () => {
-          const [classrooms, students, gameResults] = await Promise.all([
+          const [classrooms, students, gameResults, attempts] = await Promise.all([
             repository.readCollection('classrooms'),
             repository.readCollection('classStudents'),
             repository.readCollection('attemptGameResults'),
+            repository.readCollection('attempts'),
           ]);
           if (!browserIsOffline() && !classrooms.some((classroom) => String(classroom.id) === classId)) return null;
-          return buildOfflineTeacherClassReport(classrooms, students, gameResults, classId, window);
+          return buildOfflineTeacherClassReport(classrooms, students, gameResults, classId, window, attempts);
         },
         readServer: () => api.reports.classDetail(classId, window, { studentCursor }),
       });
