@@ -168,7 +168,7 @@ export function RainbowColorCatcher({ onComplete, allowSkip = true }: RainbowCol
   };
 
   const correctItems = score;
-  const totalItems = attemptsRef.current;
+  const totalItems = allowSkip === false ? 10 : attemptsRef.current;
   const hintDetails = getRainbowColorCatcherHint(answer);
   const hint = useFreePlayHint({
     autoReveal: true,
