@@ -188,6 +188,7 @@ export function MuntingEksplorador({
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
 }) {
+  const quizRoundCount = 3;
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const musicRef = useRef<MusicState | null>(null);
   const [hasStarted, setHasStarted] = useState(false);
@@ -199,6 +200,7 @@ export function MuntingEksplorador({
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | ''>('');
   const [isCompleted, setIsCompleted] = useState(false);
 
+  const roundCount = allowSkip === false ? quizRoundCount : LITTLE_EXPLORER_ROUNDS.length;
   const round: LittleExplorerRound = LITTLE_EXPLORER_ROUNDS[roundIndex];
   const hintEnabled = Boolean(allowSkip) && hasStarted && !isCompleted && !solved;
   const hintDetails = getMuntingEksploradorHint(round);
@@ -248,7 +250,7 @@ export function MuntingEksplorador({
 
   const goNext = () => {
     if (!solved) return;
-    if (roundIndex === LITTLE_EXPLORER_ROUNDS.length - 1) {
+    if (roundIndex === roundCount - 1) {
       stopMusic(musicRef);
       setIsCompleted(true);
       return;
@@ -294,7 +296,7 @@ export function MuntingEksplorador({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {hasStarted && <div className="rounded-full bg-emerald-100 px-4 py-2 text-lg font-black text-emerald-900">{roundIndex + 1} / {LITTLE_EXPLORER_ROUNDS.length}</div>}
+          {hasStarted && <div className="rounded-full bg-emerald-100 px-4 py-2 text-lg font-black text-emerald-900">{roundIndex + 1} / {roundCount}</div>}
           {onComplete && allowSkip && hasStarted && (
             <Button type="button" variant="outline" className="rounded-2xl border-2 border-emerald-300 bg-white font-bold text-emerald-800" onClick={() => onComplete?.()}>
               Laktawan <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -306,7 +308,7 @@ export function MuntingEksplorador({
       {hasStarted && !isCompleted && (
         <>
           <div className="relative z-10 mb-2 flex items-center gap-3">
-            <span className="text-2xl" aria-hidden="true">{Array.from({ length: score }, () => '⭐').join('')}{Array.from({ length: LITTLE_EXPLORER_ROUNDS.length - score }, () => '☆').join('')}</span>
+            <span className="text-2xl" aria-hidden="true">{Array.from({ length: score }, () => '⭐').join('')}{Array.from({ length: roundCount - score }, () => '☆').join('')}</span>
             <Button type="button" variant="outline" size="icon" className="h-11 w-11 rounded-full border-2 border-sky-300 bg-white text-sky-700" aria-label="Pakinggan muli" title="Pakinggan muli" onClick={() => playClip(audioRef, musicRef, AUDIO_CLIPS.ask)}>
               <Volume2 className="h-5 w-5" aria-hidden="true" />
             </Button>
@@ -349,7 +351,7 @@ export function MuntingEksplorador({
             {feedback === 'wrong' && <span className="text-4xl" aria-label="Subukan muli">↪️</span>}
           </div>
           <Button type="button" size="lg" disabled={!solved} className="relative z-10 mt-2 rounded-2xl bg-emerald-600 px-8 text-xl font-black text-white hover:bg-emerald-700" onClick={goNext}>
-            {roundIndex === LITTLE_EXPLORER_ROUNDS.length - 1 ? '🏆 Tapusin' : 'Susunod'} <ChevronRight className="h-6 w-6" aria-hidden="true" />
+            {roundIndex === roundCount - 1 ? '🏆 Tapusin' : 'Susunod'} <ChevronRight className="h-6 w-6" aria-hidden="true" />
           </Button>
         </>
       )}
@@ -358,14 +360,14 @@ export function MuntingEksplorador({
         <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[2rem] bg-emerald-50/95 p-5 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-[2rem] border-4 border-emerald-300 bg-white p-7 text-center shadow-2xl">
             <div className="mb-2 text-7xl" aria-hidden="true">🏆</div>
-            <h2 className="text-4xl font-black text-emerald-900">{score} / {LITTLE_EXPLORER_ROUNDS.length}</h2>
+            <h2 className="text-4xl font-black text-emerald-900">{score} / {roundCount}</h2>
             <div className="mt-4 text-5xl" aria-hidden="true">🌟 🎉 🌟</div>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Button type="button" variant="outline" className="rounded-2xl border-2 border-emerald-300 font-bold text-emerald-800" onClick={replay}>
                 <RotateCcw className="h-5 w-5" aria-hidden="true" /> Ulitin
               </Button>
               {onComplete && (
-                <Button type="button" className="rounded-2xl bg-emerald-600 font-black text-white hover:bg-emerald-700" onClick={() => onComplete?.(score, LITTLE_EXPLORER_ROUNDS.length)}>
+                <Button type="button" className="rounded-2xl bg-emerald-600 font-black text-white hover:bg-emerald-700" onClick={() => onComplete?.(score, roundCount)}>
                   Susunod na laro <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </Button>
               )}
