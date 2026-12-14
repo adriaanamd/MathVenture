@@ -68,13 +68,74 @@ function reportInputs(
   };
 }
 
+function mergeOfflineGameResults(
+  students: OfflineRow[],
+  gameResults: OfflineRow[],
+  attempts: OfflineRow[] = [],
+): OfflineRow[] {
+  if (!attempts.length) return gameResults;
+
+  const classIdByStudentId = new Map(
+    students.flatMap((student) => {
+      const studentId = text(student, 'student_id', 'studentId') || text(student, 'id', 'id');
+      const classId = text(student, 'class_id', 'classId');
+      return studentId && classId ? [[studentId, classId] as const] : [];
+    }),
+  );
+
+  const merged = new Map<string, OfflineRow>();
+  gameResults.forEach((row, index) => {
+    const attemptId = text(row, 'attempt_id', 'attemptId');
+    const gameId = text(row, 'game_id', 'gameId');
+    const key = attemptId && gameId ? `${attemptId}:${gameId}` : `row:${index}`;
+    merged.set(key, row);
+  });
+
+  for (const attempt of attempts) {
+    if (!Array.isArray(attempt.gameResults)) continue;
+    const attemptId = text(attempt, 'id', 'id');
+    const studentId = text(attempt, 'student_id', 'studentId');
+    const classId = text(attempt, 'class_id', 'classId') || classIdByStudentId.get(studentId) || '';
+    const fallbackCompletedAt = text(attempt, 'completed_at', 'completedAt')
+      || text(attempt, 'updated_at', 'updatedAt');
+
+    for (const entry of attempt.gameResults) {
+      if (!entry || typeof entry !== 'object') continue;
+      const row = entry as OfflineRow;
+      const gameId = text(row, 'game_id', 'gameId');
+      if (!gameId) continue;
+      const key = attemptId ? `${attemptId}:${gameId}` : `${studentId}:${gameId}`;
+      const score = numberValue(row, 'score', 'score');
+      const maxScore = numberValue(row, 'max_score', 'maxScore');
+      const scorePct = maxScore > 0 ? Math.round((score / maxScore) * 100) : numberValue(row, 'score_pct', 'scorePct');
+      merged.set(key, {
+        attempt_id: attemptId,
+        student_id: text(row, 'student_id', 'studentId') || studentId,
+        class_id: text(row, 'class_id', 'classId') || classId,
+        topic_id: text(row, 'topic_id', 'topicId'),
+        game_id: gameId,
+        game_order: numberValue(row, 'game_order', 'gameOrder'),
+        score,
+        max_score: maxScore,
+        score_pct: scorePct,
+        passed: typeof row.passed === 'boolean' ? row.passed : maxScore > 0 && score / maxScore >= 0.6,
+        completed_at: text(row, 'completed_at', 'completedAt') || fallbackCompletedAt,
+      });
+    }
+  }
+
+  return Array.from(merged.values());
+}
+
 export function buildOfflineTeacherReportsOverview(
   classrooms: OfflineRow[],
   students: OfflineRow[],
   gameResults: OfflineRow[],
   windowKey: TeacherReportsWindowKey,
+  attempts: OfflineRow[] = [],
 ): TeacherReportsOverviewPayload {
-  return buildTeacherReportsOverview({ ...reportInputs(classrooms, students, gameResults), windowKey });
+  const mergedResults = mergeOfflineGameResults(students, gameResults, attempts);
+  return buildTeacherReportsOverview({ ...reportInputs(classrooms, students, mergedResults), windowKey });
 }
 
 export function buildOfflineTeacherClassReport(
@@ -83,8 +144,10 @@ export function buildOfflineTeacherClassReport(
   gameResults: OfflineRow[],
   classId: string,
   windowKey: TeacherReportsWindowKey,
+  attempts: OfflineRow[] = [],
 ): TeacherSingleClassroomReportPayload {
-  const inputs = reportInputs(classrooms, students, gameResults);
+  const mergedResults = mergeOfflineGameResults(students, gameResults, attempts);
+  const inputs = reportInputs(classrooms, students, mergedResults);
   const classroom = inputs.classes.find((row) => row.id === classId);
   if (!classroom) throw new Error('Classroom unavailable offline.');
   const scopedStudents = inputs.students.filter((student) => student.classId === classId);
