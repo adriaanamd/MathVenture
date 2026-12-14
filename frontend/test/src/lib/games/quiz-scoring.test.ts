@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
-import { normalizeQuizGameResult, QUIZ_MODE_MAX_POINTS } from "../../../src/lib/games/quiz-scoring.ts";
+import { normalizeQuizGameResult, QUIZ_MODE_MAX_POINTS } from "../../../../src/lib/games/quiz-scoring.ts";
 
 Deno.test("quiz mode caps every game at three points", () => {
   assertEquals(QUIZ_MODE_MAX_POINTS, 3);
