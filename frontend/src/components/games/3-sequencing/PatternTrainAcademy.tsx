@@ -29,6 +29,7 @@ export function getPatternTrainAcademyHint(
 }
 
 export function PatternTrainAcademy({ onComplete, allowSkip = false }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
+  const levelCount = allowSkip === false ? 3 : 11;
   const [sessions, setSessions] = useState<{ s2: typeof ITEMS_2D, s3: typeof ITEMS_3D, sh: typeof ITEMS_HARD } | null>(null);
   
   const [level, setLevel] = useState(1);
@@ -117,7 +118,7 @@ export function PatternTrainAcademy({ onComplete, allowSkip = false }: { onCompl
         }
         setTimeout(() => {
             setTrainStatus('exit');
-            if (level < 11) {
+            if (level < levelCount) {
                 startLevel(level + 1);
             }
         }, 1000);
@@ -141,7 +142,7 @@ export function PatternTrainAcademy({ onComplete, allowSkip = false }: { onCompl
             setTimeout(() => {
                 setTrainStatus('exit');
                 setTimeout(() => {
-                    if (level < 11) {
+                    if (level < levelCount) {
                         startLevel(level + 1);
                     }
                 }, 800);
@@ -160,7 +161,7 @@ export function PatternTrainAcademy({ onComplete, allowSkip = false }: { onCompl
       return { bg: 'bg-rose-500', text: 'Hard Mode 🧠', prompt: 'Find both missing items!' };
   };
 
-  const isCompleted = trainStatus === 'exit' && level === 11;
+  const isCompleted = trainStatus === 'exit' && level === levelCount;
   const isPerfect = allowSkip || wrongAttempts === 0;
   const diffStyle = getDifficultyStyles();
   const hintDetails = getPatternTrainAcademyHint(pattern, activeSlot);
@@ -184,7 +185,7 @@ export function PatternTrainAcademy({ onComplete, allowSkip = false }: { onCompl
         </h2>
         <div className="flex w-full flex-col items-stretch gap-3 md:w-auto md:flex-row md:items-center">
           <div className="text-lg md:text-xl font-bold text-slate-700 bg-sky-100 px-4 py-1 rounded-full shadow-sm flex items-center gap-2">
-             Level: <span className="text-sky-600">{level}/11</span>
+             Level: <span className="text-sky-600">{level}/{levelCount}</span>
              <span className={`text-sm text-white px-3 py-1 rounded-full shadow-sm ${diffStyle.bg}`}>{diffStyle.text}</span>
           </div>
           {onComplete && allowSkip && (
