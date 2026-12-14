@@ -144,7 +144,7 @@ export function RainbowColorDeluxe({ onComplete, allowSkip = true }: RainbowColo
   };
 
   const correctItems = score;
-  const totalItems = Math.max(1, attemptsRef.current);
+  const totalItems = allowSkip === false ? 10 : Math.max(1, attemptsRef.current);
   const hintEnabled = allowSkip !== false && screen === 'game' && !isGameOver && !isCompleted;
   const hintDetails = getRainbowColorDeluxeHint(targetColor);
   const hint = useFreePlayHint({
