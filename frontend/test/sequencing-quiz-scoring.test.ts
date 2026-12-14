@@ -141,6 +141,15 @@ Deno.test("surprise sequencing keeps color-track clues in color", async () => {
   );
 });
 
+Deno.test("surprise sequencing uses three quiz levels while Free Play keeps five", async () => {
+  const source = await readGameSource("SurpriseSequencing.tsx");
+
+  assertEquals(source.includes("const levelCount = allowSkip === false ? 3 : 5;"), true);
+  assertEquals(source.includes("if (level < levelCount)"), true);
+  assertEquals(source.includes("level === levelCount"), true);
+  assertEquals(source.includes("{level}/{levelCount}"), true);
+});
+
 Deno.test("animal parts quiz scores each selected piece by its final position", async () => {
   const source = await readGameSource("AnimalVehicleBuilder.tsx");
 
