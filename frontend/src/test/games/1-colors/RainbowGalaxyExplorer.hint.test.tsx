@@ -50,4 +50,27 @@ describe('RainbowGalaxyExplorer free-play idle hints', () => {
 
     expect(screen.queryByTestId('free-play-hint-button')).not.toBeInTheDocument();
   });
+
+  it('does not time out in assigned quiz mode and always reports a max score of 3', () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+    const { container } = render(<RainbowGalaxyExplorer allowSkip={false} onComplete={onComplete} />);
+
+    fireEvent.click(screen.getByText(/Bunny/));
+
+    act(() => {
+      vi.advanceTimersByTime(35000);
+    });
+
+    expect(screen.queryByText(/EXPLORATION COMPLETE/i)).not.toBeInTheDocument();
+
+    for (let round = 0; round < 3; round += 1) {
+      const asteroid = container.querySelector('.grid.grid-cols-2 > div');
+      expect(asteroid).not.toBeNull();
+      fireEvent.click(asteroid!);
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
+    expect(onComplete).toHaveBeenCalledWith(expect.any(Number), 3);
+  });
 });
