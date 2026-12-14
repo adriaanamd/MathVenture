@@ -100,7 +100,8 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
   }, []);
 
   const setupGame = () => {
-    const shuffledLib = [...LIBRARY].sort(() => Math.random() - 0.5);
+    const pool = allowSkip === false ? LIBRARY.filter((puzzle) => puzzle.parts === 4) : LIBRARY;
+    const shuffledLib = [...pool].sort(() => Math.random() - 0.5);
     const selected = shuffledLib.slice(0, levelCount).sort((a, b) => a.parts - b.parts);
     setSelectedLevels(selected);
     setCorrectItems(0);
