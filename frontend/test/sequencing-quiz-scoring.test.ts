@@ -122,6 +122,15 @@ Deno.test("pattern train quiz records a wrong choice as a wrong missing position
   assertEquals(scoreByPosition(["🍎", "🍎"], ["🍎", "🍐"]), 1);
 });
 
+Deno.test("pattern train quiz uses three levels while Free Play keeps eleven", async () => {
+  const source = await readGameSource("PatternTrainAcademy.tsx");
+
+  assertEquals(source.includes("const levelCount = allowSkip === false ? 3 : 11;"), true);
+  assertEquals(source.includes("if (level < levelCount)"), true);
+  assertEquals(source.includes("level === levelCount"), true);
+  assertEquals(source.includes("{level}/{levelCount}"), true);
+});
+
 Deno.test("surprise sequencing keeps color-track clues in color", async () => {
   const source = await readGameSource("SurpriseSequencing.tsx");
 
