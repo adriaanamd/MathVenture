@@ -99,6 +99,7 @@ function Group({
 }
 
 export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMathDetectivesProps) {
+  const questionCount = allowSkip === false ? 3 : MATH_DETECTIVE_QUESTIONS.length;
   const [questionIndex, setQuestionIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
@@ -158,7 +159,7 @@ export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMa
   const handleNext = () => {
     if (!questionSolved || !nextReady) return;
 
-    if (questionIndex === MATH_DETECTIVE_QUESTIONS.length - 1) {
+    if (questionIndex === questionCount - 1) {
       setIsCompleted(true);
       playAudioClip(AUDIO_CLIPS.correct);
       return;
@@ -221,8 +222,8 @@ export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMa
           </div>
         </div>
         <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
-          <div className="rounded-full bg-amber-100 px-4 py-2 text-lg font-black text-amber-900" aria-label={`Tanong ${questionIndex + 1} sa ${MATH_DETECTIVE_QUESTIONS.length}`}>
-            {questionIndex + 1} / {MATH_DETECTIVE_QUESTIONS.length}
+          <div className="rounded-full bg-amber-100 px-4 py-2 text-lg font-black text-amber-900" aria-label={`Tanong ${questionIndex + 1} sa ${questionCount}`}>
+            {questionIndex + 1} / {questionCount}
           </div>
           {onComplete && allowSkip && (
             <Button type="button" variant="outline" className="rounded-2xl border-2 border-amber-300 bg-white font-bold text-amber-800" onClick={() => onComplete?.()}>
@@ -296,7 +297,7 @@ export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMa
         <div className="mt-4 flex min-h-12 items-center justify-center">
           {questionSolved && (
             <Button type="button" size="lg" disabled={!nextReady} className="rounded-2xl bg-sky-600 px-7 text-lg font-black text-white hover:bg-sky-700" onClick={handleNext}>
-              {questionIndex === MATH_DETECTIVE_QUESTIONS.length - 1 ? 'Tingnan ang resulta' : 'Susunod na tanong'}
+              {questionIndex === questionCount - 1 ? 'Tingnan ang resulta' : 'Susunod na tanong'}
               <ChevronRight className="h-6 w-6" aria-hidden="true" />
             </Button>
           )}
@@ -308,14 +309,14 @@ export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMa
           <div className="w-full max-w-md rounded-[2rem] border-4 border-amber-300 bg-white p-7 text-center shadow-2xl">
             <div className="mb-2 text-6xl" aria-hidden="true">🔎🏆</div>
             <h2 className="text-3xl font-black text-amber-900">Napakahusay!</h2>
-            <p className="mt-2 text-lg font-bold text-amber-700">Natapos mo ang limang tanong.</p>
-            <p className="mt-4 rounded-2xl bg-emerald-100 px-4 py-3 text-2xl font-black text-emerald-700">Unang sagot na tama: {score} / {MATH_DETECTIVE_QUESTIONS.length}</p>
+            <p className="mt-2 text-lg font-bold text-amber-700">Natapos mo ang {questionCount} tanong.</p>
+            <p className="mt-4 rounded-2xl bg-emerald-100 px-4 py-3 text-2xl font-black text-emerald-700">Unang sagot na tama: {score} / {questionCount}</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Button type="button" variant="outline" className="rounded-2xl border-2 border-amber-300 font-bold text-amber-800" onClick={resetGame}>
                 <RotateCcw className="h-5 w-5" aria-hidden="true" /> Maglaro muli
               </Button>
               {onComplete && (
-                <Button type="button" className="rounded-2xl bg-emerald-500 font-black text-white hover:bg-emerald-600" onClick={() => onComplete?.(score, MATH_DETECTIVE_QUESTIONS.length)}>
+                <Button type="button" className="rounded-2xl bg-emerald-500 font-black text-white hover:bg-emerald-600" onClick={() => onComplete?.(score, questionCount)}>
                   Susunod na laro <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </Button>
               )}
