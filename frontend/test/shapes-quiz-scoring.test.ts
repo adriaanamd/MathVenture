@@ -113,3 +113,12 @@ Deno.test("Shapes drag games use click interactions for touchscreens", async () 
   assertEquals(shapeMatcher.includes("onDragEnd"), false);
   assertEquals(shapeMatcher.includes("targetRefs"), false);
 });
+
+Deno.test("Munting Eksplorador uses three quiz rounds without changing Free Play", async () => {
+  const source = await Deno.readTextFile(new URL("../src/components/games/2-shapes/MuntingEksplorador.tsx", import.meta.url));
+
+  assertMatch(source, /const quizRoundCount = 3/);
+  assertMatch(source, /const roundCount = allowSkip === false \? quizRoundCount : LITTLE_EXPLORER_ROUNDS\.length/);
+  assertMatch(source, /roundIndex === roundCount - 1/);
+  assertMatch(source, /onComplete\?\.\(score, roundCount\)/);
+});
