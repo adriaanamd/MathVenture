@@ -193,6 +193,16 @@ Deno.test("RainbowGalaxyExplorer preserves free-play retry feedback", async () =
   assertMatch(source, /canReplay && \([\s\S]*Play Again/);
 });
 
+Deno.test("RainbowGalaxyExplorer uses three quiz levels without changing Free Play", async () => {
+  const source = await readSource("src/components/games/1-colors/RainbowGalaxyExplorer.tsx");
+
+  assertMatch(source, /const quizLevelCount = 3/);
+  assertMatch(source, /nextLevel < quizLevelCount/);
+  assertMatch(source, /setScore\(s => s \+ 1\)/);
+  assertMatch(source, /level < GALAXY_COLORS\.length - 1/);
+  assertMatch(source, /setScore\(s => s \+ 10\)/);
+});
+
 Deno.test("MultipleChoice counts every wrong assigned-quiz item against a fixed maximum", async () => {
   const source = await readSource("src/components/games/1-colors/MultipleChoice.tsx");
 
